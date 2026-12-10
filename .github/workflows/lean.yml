@@ -1,0 +1,43 @@
+name: Lean proof check
+
+on:
+  push:
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean.yml'
+  pull_request:
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check axioms
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v7
+      # Builds the default targets of lean/lakefile.toml: the `AsyncBO` library and
+      # `Verify.lean`, whose `#guard_msgs` blocks fail the build unless the main theorems
+      # depend on exactly `propext`, `Classical.choice` and `Quot.sound`.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Print the axioms of the final theorem
+        run: |
+          cat > /tmp/Axioms.lean <<'LEAN'
+          import AsyncBO
+          #print axioms GP.bayesSimpleRegret_le_ucb_cube_random
+          LEAN
+          lake env lean /tmp/Axioms.lean
+      - name: No sorry in the sources
+        run: |
+          if grep -rn --include='*.lean' -w sorry AsyncBO AsyncBO.lean Verify.lean; then
+            echo "found sorry"; exit 1
+          fi

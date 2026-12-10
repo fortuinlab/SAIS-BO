@@ -1,0 +1,25 @@
+name = "AsyncBO"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["AsyncBO", "Verify"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+# Mathlib style linters that do not apply to this project
+weak.linter.style.header = false
+weak.linter.unusedFintypeInType = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc2"
+
+[[lean_lib]]
+name = "AsyncBO"
+
+# Axiom certificate: `#guard_msgs` on `#print axioms` of the main theorems (see Verify.lean).
+[[lean_lib]]
+name = "Verify"
